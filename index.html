@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>boltmob — humans steer agents · an AI-DLC workbench</title>
+<meta name="description" content="boltmob is a workbench for AI-augmented development. Humans tune AI agents to their team, sign their judgment on every artifact, and surface the work — not the people. Self-hosted. Human-in-the-loop. Forthcoming.">
+<meta name="keywords" content="AI-DLC, AI development lifecycle, human-in-the-loop AI, AI-augmented development, AI workbench, agent governance, AI dev workflow, AI for engineering teams, AI orchestration, multi-agent systems">
+<meta name="author" content="boltmob">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://boltmob.ai/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="boltmob">
+<meta property="og:title" content="boltmob — humans steer agents">
+<meta property="og:description" content="A workbench for AI-augmented development. Humans steer; we surface the work, not the people.">
+<meta property="og:url" content="https://boltmob.ai/">
+<meta property="og:image" content="https://boltmob.ai/og.svg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="boltmob — humans steer agents">
+<meta name="twitter:description" content="A workbench for AI-augmented development. Humans steer; we surface the work, not the people.">
+<meta name="twitter:image" content="https://boltmob.ai/og.svg">
+
+<meta name="theme-color" content="#0A1014">
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@graph":[
+    {"@type":"Organization","@id":"https://boltmob.ai/#org","name":"boltmob","url":"https://boltmob.ai/","description":"A workbench for teams shipping with AI. Humans steer; we surface the work, not the people."},
+    {"@type":"WebSite","@id":"https://boltmob.ai/#site","name":"boltmob","url":"https://boltmob.ai/","publisher":{"@id":"https://boltmob.ai/#org"},"inLanguage":"en"},
+    {"@type":"SoftwareApplication","name":"boltmob","applicationCategory":"DeveloperApplication","description":"A workbench for AI-augmented software development. Tune AI agents to your team, sign your judgment on every artifact, surface the work — not the people.","operatingSystem":"Self-hosted (Docker)","offers":{"@type":"Offer","availability":"https://schema.org/PreOrder"}}
+  ]
+}
+</script>
+<style>
+:root{
+  --bg:#0A1014;
+  --bg-deep:#050709;
+  --bone:#EDE7D6;
+  --bone-dim:rgba(237,231,214,0.55);
+  --bone-faint:rgba(237,231,214,0.16);
+  --coral:#FF7B4A;
+  --amber:#F4C26B;
+  --rose:#E96B81;
+  --teal:#5FCFC2;
+  --mint:#9DDCC2;
+  --mint-bright:#B8E6D8;
+  --mint-dim:rgba(157,220,194,0.5);
+  --mint-faint:rgba(157,220,194,0.18);
+  --display:'Avenir Next','Futura','Helvetica Neue',sans-serif;
+  --mono:'Berkeley Mono','JetBrains Mono','SF Mono','IBM Plex Mono',ui-monospace,'Menlo',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--bone);min-height:100vh;font-family:var(--display);-webkit-font-smoothing:antialiased;overflow:hidden}
+body{
+  background-image:
+    radial-gradient(ellipse 90% 60% at 70% 50%, rgba(15,28,38,0.5), var(--bg-deep) 80%),
+    radial-gradient(circle at 20% 90%, rgba(255,123,74,0.05), transparent 50%);
+  cursor:none;
+}
+body::after{
+  content:"";
+  position:fixed;inset:0;pointer-events:none;z-index:50;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode:screen;
+  opacity:0.4;
+}
+
+.shell{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;z-index:10}
+
+/* TOP BAR */
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:32px 48px;
+  z-index:20;
+}
+.brand{
+  font-family:var(--display);
+  font-weight:600;
+  font-size:14px;
+  letter-spacing:0.32em;
+  text-transform:uppercase;
+  display:flex;align-items:center;gap:10px;
+  color:var(--bone);
+}
+.brand .glyph{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--coral);
+  box-shadow:0 0 14px var(--coral),0 0 30px rgba(255,123,74,0.3);
+  animation:breathe 3.2s ease-in-out infinite;
+}
+@keyframes breathe{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.4);opacity:0.6}
+}
+.status{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.2em;
+  color:var(--bone-dim);
+  text-transform:uppercase;
+}
+.status::before{content:"●";color:var(--mint);margin-right:8px;font-size:9px;animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.35}}
+
+/* CANVAS STAGE */
+.stage{position:relative;overflow:hidden}
+#field{position:absolute;inset:0;width:100%;height:100%}
+
+/* TERMINAL PANEL — overlays the stage on the left */
+.terminal{
+  position:absolute;
+  left:48px;
+  top:50%;
+  transform:translateY(-50%);
+  width:min(580px,calc(50vw - 60px));
+  background:rgba(8,9,11,0.72);
+  backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid var(--mint-faint);
+  border-radius:6px;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.5),
+    0 30px 80px rgba(0,0,0,0.55),
+    0 0 120px rgba(157,220,194,0.05);
+  z-index:15;
+  overflow:hidden;
+  pointer-events:auto;
+  font-family:var(--mono);
+  color:var(--mint);
+  font-size:13px;
+  line-height:1.55;
+}
+.term-bar{
+  display:flex;
+  align-items:center;
+  padding:9px 14px;
+  border-bottom:1px solid var(--mint-faint);
+  background:rgba(0,0,0,0.35);
+  font-size:10px;
+  letter-spacing:0.04em;
+}
+.term-bar .dots{display:flex;gap:7px;margin-right:14px}
+.term-bar .dots span{width:10px;height:10px;border-radius:50%;background:var(--mint-faint)}
+.term-bar .dots span:nth-child(1){background:var(--rose);opacity:0.85}
+.term-bar .dots span:nth-child(2){background:var(--amber);opacity:0.85}
+.term-bar .dots span:nth-child(3){background:var(--mint);opacity:0.85}
+.term-bar .title{flex:1;text-align:center;color:var(--mint-dim);font-family:var(--mono)}
+.term-bar .title b{color:var(--mint-bright);font-weight:400}
+.term-bar .meta{color:var(--mint-dim);font-feature-settings:"tnum"}
+
+.term-body{
+  padding:24px 26px 26px;
+  min-height:340px;
+  position:relative;
+}
+.line{
+  display:block;
+  white-space:pre-wrap;
+  word-break:break-word;
+  margin-bottom:5px;
+  opacity:0;
+}
+.line.show{opacity:1}
+.line .prompt{color:var(--mint-dim);user-select:none}
+.line .prompt::after{content:" "}
+.line .text{color:var(--mint-bright)}
+.line.dim .text{color:var(--mint-dim)}
+.line.amber .text{color:var(--amber)}
+.line .caret{
+  display:inline-block;
+  width:0.6ch;
+  height:1em;
+  background:var(--mint-bright);
+  vertical-align:-2px;
+  margin-left:1px;
+  animation:caret 1s steps(2) infinite;
+}
+@keyframes caret{50%{opacity:0}}
+
+.mark{
+  color:var(--mint-bright);
+  font-weight:400;
+  letter-spacing:0;
+  margin-bottom:14px;
+  font-size:11px;
+  line-height:1.15;
+  white-space:pre;
+  text-shadow:0 0 12px rgba(157,220,194,0.18);
+}
+
+/* INPUT */
+.input-row{
+  display:flex;
+  align-items:center;
+  margin-top:12px;
+  opacity:0;
+  transition:opacity 0.6s ease;
+}
+.input-row.show{opacity:1}
+.input-row .prompt{color:var(--amber);margin-right:8px}
+.input-row input{
+  flex:1;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:var(--mint-bright);
+  font:400 13px/1.4 var(--mono);
+  padding:2px 0;
+  caret-color:var(--mint-bright);
+  letter-spacing:0;
+  cursor:none;
+}
+.input-row input::placeholder{color:var(--mint-dim);font-style:normal}
+.input-row .hint{
+  color:var(--mint-dim);
+  font-size:10px;
+  margin-left:14px;
+  white-space:nowrap;
+}
+.input-row .hint kbd{
+  font-family:inherit;
+  border:1px solid var(--mint-faint);
+  padding:1px 5px;
+  border-radius:3px;
+  font-size:9px;
+  color:var(--mint-bright);
+  background:rgba(0,0,0,0.3);
+}
+
+.term-foot{
+  border-top:1px solid var(--mint-faint);
+  padding:9px 16px;
+  font-size:9.5px;
+  letter-spacing:0.04em;
+  color:var(--mint-dim);
+  display:flex;
+  justify-content:space-between;
+  background:rgba(0,0,0,0.25);
+}
+.term-foot .stat::before{content:"●";color:var(--mint);margin-right:6px;font-size:7px;animation:caret 2s steps(2) infinite}
+
+/* SIDE CAPTION (small note about the visual on the right) */
+.side-caption{
+  position:absolute;
+  bottom:32px;
+  right:48px;
+  max-width:240px;
+  text-align:right;
+  pointer-events:none;
+  z-index:14;
+  font-family:var(--mono);
+  animation:rise 1.4s 1.6s cubic-bezier(.2,.7,.2,1) backwards;
+}
+.side-caption .num{
+  font-size:36px;
+  line-height:1;
+  color:var(--bone);
+  letter-spacing:-0.04em;
+  font-feature-settings:"tnum";
+}
+.side-caption .num small{font-size:9px;color:var(--bone-dim);letter-spacing:0.22em;text-transform:uppercase;display:block;margin-top:4px}
+.side-caption p{
+  margin-top:12px;
+  font-size:10px;
+  line-height:1.6;
+  color:var(--bone-dim);
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+}
+
+/* CUSTOM CURSOR */
+.cursor{
+  position:fixed;
+  pointer-events:none;
+  z-index:1000;
+  width:24px;height:24px;
+  border:1px solid var(--coral);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:difference;
+  transition:width 0.3s,height 0.3s,border-color 0.3s;
+}
+.cursor::before{
+  content:"";position:absolute;top:50%;left:50%;width:3px;height:3px;
+  background:var(--coral);border-radius:50%;transform:translate(-50%,-50%);
+}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* RESPONSIVE */
+@media (max-width:900px){
+  body{cursor:auto}
+  .cursor{display:none}
+  input{cursor:text}
+  .topbar{padding:18px 20px}
+  .terminal{
+    position:absolute;
+    left:16px;right:16px;top:50%;
+    width:auto;
+    max-width:none;
+  }
+  .side-caption{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="glyph"></span>boltmob</div>
+    <div class="status">in private beta · <span style="color:var(--bone)">forthcoming</span></div>
+  </header>
+
+  <main class="stage">
+    <svg id="field" preserveAspectRatio="xMidYMid slice"></svg>
+
+    <section class="terminal" role="main" aria-label="boltmob terminal">
+      <div class="term-bar">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="title"><b>~/boltmob</b> — bash — 80×24</div>
+        <div class="meta">tty.001</div>
+      </div>
+
+      <div class="term-body" id="body">
+        <div class="line show mark" id="mark">  ┌──────────────────────────────────┐
+  │  b o l t m o b · v.forthcoming   │
+  └──────────────────────────────────┘</div>
+
+        <div class="line" data-delay="600" data-char-delay="22"><span class="prompt">$</span><span class="text">whoami</span></div>
+        <div class="line dim" data-delay="100" data-char-delay="14"><span class="text">an AI-DLC workbench for teams shipping with AI.</span></div>
+        <div class="line dim" data-delay="40" data-char-delay="14"><span class="text">human-in-the-loop. self-hosted. judgment over outputs.</span></div>
+
+        <div class="line" data-delay="500" data-char-delay="22"><span class="prompt">$</span><span class="text">cat principle.txt</span></div>
+        <div class="line amber" data-delay="100" data-char-delay="16"><span class="text">humans steer.</span></div>
+        <div class="line amber" data-delay="60" data-char-delay="16"><span class="text">we surface the work, not the people.</span></div>
+
+        <div class="line" data-delay="500" data-char-delay="22"><span class="prompt">$</span><span class="text">status --release</span></div>
+        <div class="line dim" data-delay="120" data-char-delay="14"><span class="text">private. clearance pending. ship date forthcoming.</span></div>
+
+        <div class="line" data-delay="450" data-char-delay="22"><span class="prompt">$</span><span class="text">notify --on-launch</span></div>
+
+        <form class="input-row" id="row" onsubmit="event.preventDefault();subscribe();" action="https://formsubmit.co/ajax/jason@blackbandanas.com" method="POST">
+          <span class="prompt">▸</span>
+          <input id="email" name="email" type="email" required placeholder="enter your email" autocomplete="email" autocapitalize="off" spellcheck="false">
+          <span class="hint"><kbd>↵</kbd></span>
+        </form>
+
+        <div class="line dim" id="confirm" style="margin-top:10px"></div>
+      </div>
+
+      <div class="term-foot">
+        <span class="stat">tty open · awaiting input</span>
+        <span>boltmob © mmxxvi</span>
+      </div>
+    </section>
+
+    <aside class="side-caption">
+      <div class="num">06<small>agents in orbit</small></div>
+      <p>agents follow your hand.<br>the way teams steer them in boltmob.</p>
+    </aside>
+  </main>
+</div>
+
+<noscript>
+  <div style="position:fixed;left:48px;bottom:48px;color:#9DDCC2;font:13px/1.6 ui-monospace,monospace;max-width:520px">
+    <h1 style="font-size:14px;color:#B8E6D8;margin-bottom:8px">boltmob — an AI-DLC workbench, in private</h1>
+    <p>boltmob is a workbench for AI-augmented software development with human-in-the-loop governance. We move dev work out of Jira, Confluence, and the diff into a structured chat surface where teams tune AI agents to their judgment and sign every artifact.</p>
+    <p style="margin-top:8px">Self-hosted. Forthcoming. Reach <a href="mailto:jason@blackbandanas.com" style="color:#B8E6D8">jason@blackbandanas.com</a> to be notified.</p>
+  </div>
+</noscript>
+
+<script>
+(function(){
+  /* ====== ORBIT VISUALIZATION ====== */
+  const svg=document.getElementById('field');
+  const cursor=document.getElementById('cursor');
+  let W=window.innerWidth,H=window.innerHeight;
+  const NS='http://www.w3.org/2000/svg';
+
+  function size(){
+    W=window.innerWidth;H=window.innerHeight;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  }
+  size();
+  window.addEventListener('resize',size);
+
+  // core sits to the right since terminal is on the left
+  const cx=()=>W*0.74, cy=()=>H*0.5;
+  const palette=['#FF7B4A','#F4C26B','#E96B81','#5FCFC2','#FF7B4A','#F4C26B'];
+  const N=6;
+  const agents=[];
+  for(let i=0;i<N;i++){
+    const angle=(i/N)*Math.PI*2;
+    const radius=130+Math.random()*100;
+    agents.push({
+      a:angle, r:radius, baseA:angle, baseR:radius,
+      x:0,y:0,
+      size:5+Math.random()*4,
+      color:palette[i],
+      orbit:0.0010 + Math.random()*0.0008,
+      driftA:Math.random()*Math.PI*2,
+      driftSpeed:0.0006+Math.random()*0.0008,
+    });
+  }
+
+  // pick 2 random agents to spawn subagents (small satellites) — adds depth
+  const subAgents=[];
+  const subParentIndices=[];
+  while(subParentIndices.length<2){
+    const idx=Math.floor(Math.random()*N);
+    if(!subParentIndices.includes(idx))subParentIndices.push(idx);
+  }
+  subParentIndices.forEach(parentIdx=>{
+    const numSubs=1+Math.floor(Math.random()*2);  // 1 or 2 subs each
+    for(let s=0;s<numSubs;s++){
+      subAgents.push({
+        parentIdx,
+        a:Math.random()*Math.PI*2,
+        r:16+Math.random()*10,
+        orbit:0.018+Math.random()*0.018,
+        size:2+Math.random()*1.6,
+        x:0,y:0,
+        color:agents[parentIdx].color,
+      });
+    }
+  });
+
+  // mouse
+  let mx=W*0.74, my=H*0.5, hasMouse=false, lastMove=Date.now();
+  window.addEventListener('mousemove',(e)=>{
+    mx=e.clientX;my=e.clientY;hasMouse=true;lastMove=Date.now();
+    cursor.style.left=mx+'px';cursor.style.top=my+'px';
+  });
+
+  // gradients
+  const defs=document.createElementNS(NS,'defs');
+  defs.innerHTML=`
+    <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF7B4A" stop-opacity="0.22"/>
+      <stop offset="40%" stop-color="#FF7B4A" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FF7B4A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#EDE7D6" stop-opacity="1"/>
+      <stop offset="60%" stop-color="#EDE7D6" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#EDE7D6" stop-opacity="0.5"/>
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+  `;
+  svg.appendChild(defs);
+
+  // grid
+  const grid=document.createElementNS(NS,'g');
+  grid.setAttribute('opacity','0.06');
+  for(let i=0;i<22;i++){
+    const ln=document.createElementNS(NS,'line');
+    ln.setAttribute('stroke','#EDE7D6');ln.setAttribute('stroke-width','0.5');
+    grid.appendChild(ln);
+  }
+  svg.appendChild(grid);
+  function layoutGrid(){
+    const lines=grid.children;
+    let i=0;
+    for(let x=0;x<W;x+=120){const ln=lines[i++];if(!ln)break;ln.setAttribute('x1',x);ln.setAttribute('x2',x);ln.setAttribute('y1',0);ln.setAttribute('y2',H);}
+    for(let y=0;y<H;y+=120){const ln=lines[i++];if(!ln)break;ln.setAttribute('x1',0);ln.setAttribute('x2',W);ln.setAttribute('y1',y);ln.setAttribute('y2',y);}
+  }
+  layoutGrid();window.addEventListener('resize',layoutGrid);
+
+  const halo=document.createElementNS(NS,'circle');
+  halo.setAttribute('fill','url(#haloGrad)');
+  svg.appendChild(halo);
+
+  // threads
+  const threadsG=document.createElementNS(NS,'g');
+  svg.appendChild(threadsG);
+  const threads=[];
+  for(let i=0;i<N;i++){
+    const p=document.createElementNS(NS,'path');
+    p.setAttribute('stroke',agents[i].color);
+    p.setAttribute('stroke-opacity','0.42');
+    p.setAttribute('stroke-width','1');
+    p.setAttribute('fill','none');
+    threadsG.appendChild(p);
+    threads.push(p);
+  }
+
+  // core + rings
+  const core=document.createElementNS(NS,'circle');
+  core.setAttribute('r',12);
+  core.setAttribute('fill','url(#coreGrad)');
+  svg.appendChild(core);
+
+  const ring1=document.createElementNS(NS,'circle');
+  ring1.setAttribute('r',26);ring1.setAttribute('fill','none');
+  ring1.setAttribute('stroke','#EDE7D6');ring1.setAttribute('stroke-opacity','0.4');
+  ring1.setAttribute('stroke-dasharray','2 4');
+  svg.appendChild(ring1);
+
+  const ring2=document.createElementNS(NS,'circle');
+  ring2.setAttribute('r',60);ring2.setAttribute('fill','none');
+  ring2.setAttribute('stroke','#EDE7D6');ring2.setAttribute('stroke-opacity','0.18');
+  svg.appendChild(ring2);
+
+  // agents
+  const agentNodes=agents.map(a=>{
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('r',a.size);
+    c.setAttribute('fill',a.color);
+    c.setAttribute('filter','url(#soft)');
+    svg.appendChild(c);
+    const halo=document.createElementNS(NS,'circle');
+    halo.setAttribute('r',a.size*2.6);
+    halo.setAttribute('fill',a.color);
+    halo.setAttribute('opacity','0.16');
+    svg.appendChild(halo);
+    return {c,halo};
+  });
+
+  // subagent svg (thin thread + tiny circle each)
+  const subAgentNodes=subAgents.map(s=>{
+    const thread=document.createElementNS(NS,'line');
+    thread.setAttribute('stroke',s.color);
+    thread.setAttribute('stroke-opacity','0.36');
+    thread.setAttribute('stroke-width','0.6');
+    svg.appendChild(thread);
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('r',s.size);
+    c.setAttribute('fill',s.color);
+    c.setAttribute('opacity','0.9');
+    svg.appendChild(c);
+    return {thread,c};
+  });
+
+  // ACTION LABELS — pulse on agents to give the graph product-flavor
+  const ACTIONS=['review','approve','reject','draft','bolt initiated','ambiguity pass','sign off','question raised','revision','cleared'];
+  const ACTION_COLORS={
+    'review':'#F4C26B','approve':'#9DDCC2','reject':'#E96B81',
+    'draft':'#FF7B4A','bolt initiated':'#FF7B4A','ambiguity pass':'#5FCFC2',
+    'sign off':'#9DDCC2','question raised':'#F4C26B','revision':'#F4C26B','cleared':'#9DDCC2',
+  };
+  const SLOTS=2;
+  const labelSlots=[];
+  for(let i=0;i<SLOTS;i++){
+    const g=document.createElementNS(NS,'g');
+    g.style.opacity='0';
+    g.style.transition='opacity 0.55s ease';
+    const text=document.createElementNS(NS,'text');
+    text.setAttribute('font-family','"SF Mono","JetBrains Mono",Menlo,monospace');
+    text.setAttribute('font-size','10');
+    text.setAttribute('font-weight','500');
+    text.setAttribute('letter-spacing','0.06em');
+    const dot=document.createElementNS(NS,'tspan');
+    dot.textContent='●';
+    const word=document.createElementNS(NS,'tspan');
+    word.setAttribute('dx','6');
+    word.setAttribute('fill','#EDE7D6');
+    text.appendChild(dot);text.appendChild(word);
+    g.appendChild(text);
+    svg.appendChild(g);
+    labelSlots.push({g,text,dot,word,inUse:false,agentIdx:-1});
+  }
+
+  function spawnLabel(){
+    const slot=labelSlots.find(s=>!s.inUse);
+    if(slot){
+      const usedAgents=labelSlots.filter(s=>s.inUse).map(s=>s.agentIdx);
+      let aIdx,tries=0;
+      do{aIdx=Math.floor(Math.random()*N);tries++;}while(usedAgents.includes(aIdx)&&tries<10);
+      const action=ACTIONS[Math.floor(Math.random()*ACTIONS.length)];
+      slot.inUse=true;
+      slot.agentIdx=aIdx;
+      slot.dot.setAttribute('fill',ACTION_COLORS[action]||'#9DDCC2');
+      slot.word.textContent=action;
+      slot.g.style.opacity='1';
+      setTimeout(()=>{
+        slot.g.style.opacity='0';
+        setTimeout(()=>{slot.inUse=false;slot.agentIdx=-1;},560);
+      },1700);
+    }
+    setTimeout(spawnLabel,750+Math.random()*1300);
+  }
+  setTimeout(spawnLabel,1800);
+
+  let t=0;
+  function frame(){
+    t+=1;
+    const idle=Date.now()-lastMove>1800;
+    const CX=cx(),CY=cy();
+
+    halo.setAttribute('cx',CX);halo.setAttribute('cy',CY);
+    halo.setAttribute('r',180+Math.sin(t*0.012)*30);
+
+    core.setAttribute('cx',CX);core.setAttribute('cy',CY);
+    ring1.setAttribute('cx',CX);ring1.setAttribute('cy',CY);
+    ring1.setAttribute('transform',`rotate(${t*0.3} ${CX} ${CY})`);
+    ring2.setAttribute('cx',CX);ring2.setAttribute('cy',CY);
+
+    agents.forEach((a,i)=>{
+      a.a += a.orbit;
+      let tx = CX + Math.cos(a.a)*a.r;
+      let ty = CY + Math.sin(a.a)*a.r;
+
+      if(hasMouse && !idle){
+        const dx=mx-tx, dy=my-ty;
+        const d=Math.sqrt(dx*dx+dy*dy)+1;
+        const pull=Math.min(0.18, 70/d);
+        tx += dx*pull*0.32;
+        ty += dy*pull*0.32;
+      } else {
+        a.driftA += a.driftSpeed;
+        tx += Math.cos(a.driftA)*18;
+        ty += Math.sin(a.driftA*1.3)*14;
+      }
+
+      a.x += (tx - a.x)*0.08;
+      a.y += (ty - a.y)*0.08;
+
+      const node=agentNodes[i];
+      node.c.setAttribute('cx',a.x);node.c.setAttribute('cy',a.y);
+      node.halo.setAttribute('cx',a.x);node.halo.setAttribute('cy',a.y);
+
+      const midX=(CX+a.x)/2 + Math.cos(t*0.01+i)*22;
+      const midY=(CY+a.y)/2 + Math.sin(t*0.01+i)*22;
+      threads[i].setAttribute('d',`M ${CX} ${CY} Q ${midX} ${midY} ${a.x} ${a.y}`);
+    });
+
+    // subagents orbit their parent agent
+    subAgents.forEach((s,i)=>{
+      s.a += s.orbit;
+      const parent=agents[s.parentIdx];
+      s.x = parent.x + Math.cos(s.a)*s.r;
+      s.y = parent.y + Math.sin(s.a)*s.r;
+      const node=subAgentNodes[i];
+      node.c.setAttribute('cx',s.x);node.c.setAttribute('cy',s.y);
+      node.thread.setAttribute('x1',parent.x);
+      node.thread.setAttribute('y1',parent.y);
+      node.thread.setAttribute('x2',s.x);
+      node.thread.setAttribute('y2',s.y);
+    });
+
+    // action labels follow their assigned agent
+    labelSlots.forEach(slot=>{
+      if(slot.inUse && slot.agentIdx>=0){
+        const a=agents[slot.agentIdx];
+        slot.text.setAttribute('x',a.x+12);
+        slot.text.setAttribute('y',a.y-8);
+      }
+    });
+
+    requestAnimationFrame(frame);
+  }
+  frame();
+
+  cursor.style.left=W*0.5+'px';
+  cursor.style.top=H*0.5+'px';
+
+  /* ====== TERMINAL TYPEWRITER ====== */
+  const body=document.getElementById('body');
+  const lines=Array.from(body.querySelectorAll('.line:not(.show)'));
+  const row=document.getElementById('row');
+  const email=document.getElementById('email');
+  const confirm=document.getElementById('confirm');
+
+  let i=0;
+  function nextLine(){
+    if(i>=lines.length){
+      row.classList.add('show');
+      setTimeout(()=>email.focus(),120);
+      return;
+    }
+    const ln=lines[i++];
+    const delay=parseInt(ln.dataset.delay||300,10);
+    setTimeout(()=>type(ln,nextLine),delay);
+  }
+  function type(line,done){
+    line.classList.add('show');
+    const span=line.querySelector('.text');
+    if(!span){done();return;}
+    const full=span.textContent;
+    span.textContent='';
+    const caret=document.createElement('span');
+    caret.className='caret';
+    line.appendChild(caret);
+    const speed=parseInt(line.dataset.charDelay||20,10);
+    let k=0;
+    function tick(){
+      if(k>=full.length){caret.remove();done();return;}
+      span.textContent += full.charAt(k++);
+      setTimeout(tick,speed + (Math.random()*8-4));
+    }
+    tick();
+  }
+  setTimeout(nextLine,500);
+
+  window.subscribe=async function(){
+    const v=email.value.trim();
+    if(!v) return;
+    email.disabled=true;
+    confirm.innerHTML='<span class="prompt">↳</span> <span style="color:var(--mint-dim)">transmitting…</span>';
+    confirm.classList.add('show');
+    try{
+      const fd=new FormData();
+      fd.append('email',v);
+      fd.append('_subject','boltmob — launch notify request');
+      fd.append('_template','table');
+      fd.append('_captcha','false');
+      const res=await fetch(document.getElementById('row').action,{method:'POST',body:fd,headers:{'Accept':'application/json'}});
+      const data=await res.json().catch(()=>({}));
+      if(res.ok && (data.success==='true'||data.success===true)){
+        confirm.innerHTML='<span class="prompt">↳</span> <span style="color:var(--mint-bright)">stored.</span> <span style="color:var(--mint-dim)">we\'ll write when it ships.</span>';
+      } else {
+        confirm.innerHTML='<span class="prompt">↳</span> <span style="color:var(--mint-bright)">received.</span> <span style="color:var(--mint-dim)">activation may be pending — first submission triggers a one-time confirm.</span>';
+      }
+    } catch(err){
+      confirm.innerHTML='<span class="prompt">↳</span> <span style="color:#E96B81">network error.</span> <span style="color:var(--mint-dim)">try again in a moment.</span>';
+      email.disabled=false;
+    }
+  };
+})();
+</script>
+</body>
+</html>

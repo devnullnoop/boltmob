@@ -5,24 +5,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>boltmob — humans steer agents · an AI-DLC workbench</title>
 <meta name="description" content="boltmob is a workbench for the AI-driven development lifecycle (AI-DLC). Teams run work as units delivered in bolts: AI agents draft the plan, code, and docs; they raise questions before they assume; humans review together and sign every artifact. Self-hosted. Human-in-the-loop. Forthcoming.">
-<meta name="keywords" content="AI-DLC, AI development lifecycle, human-in-the-loop AI, AI-augmented development, AI workbench, agent governance, AI dev workflow, AI for engineering teams, AI orchestration, multi-agent systems">
+<meta name="keywords" content="AI-DLC, AIDLC, AI-SDLC, AISDLC, AI-driven development lifecycle, AI development lifecycle, AI-DLC method, AI-DLC workbench, AI-DLC platform, AWS AI-DLC, human-in-the-loop AI, AI-augmented development, AI workbench, agent governance, AI dev workflow, AI for engineering teams, AI orchestration, multi-agent systems">
 <meta name="author" content="boltmob">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://boltmob.ai/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="boltmob">
 <meta property="og:title" content="boltmob — humans steer agents">
 <meta property="og:description" content="A workbench for the AI-driven development lifecycle. Agents draft; your team questions, steers, and signs every artifact. Humans steer; we surface the work, not the people.">
 <meta property="og:url" content="https://boltmob.ai/">
-<meta property="og:image" content="https://boltmob.ai/og.svg">
+<meta property="og:image" content="https://boltmob.ai/og.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="boltmob — agents draft, your team decides. An AI-DLC workbench.">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="boltmob — humans steer agents">
 <meta name="twitter:description" content="A workbench for the AI-driven development lifecycle. Agents draft; your team questions, steers, and signs every artifact.">
-<meta name="twitter:image" content="https://boltmob.ai/og.svg">
+<meta name="twitter:image" content="https://boltmob.ai/og.png">
 
 <meta name="theme-color" content="#0A0E14">
 
@@ -36,7 +39,14 @@
   "@graph":[
     {"@type":"Organization","@id":"https://boltmob.ai/#org","name":"boltmob","url":"https://boltmob.ai/","description":"A workbench for teams shipping with AI. Humans steer; we surface the work, not the people."},
     {"@type":"WebSite","@id":"https://boltmob.ai/#site","name":"boltmob","url":"https://boltmob.ai/","publisher":{"@id":"https://boltmob.ai/#org"},"inLanguage":"en"},
-    {"@type":"SoftwareApplication","name":"boltmob","applicationCategory":"DeveloperApplication","description":"A workbench for the AI-driven development lifecycle (AI-DLC). Work runs as units delivered in bolts: AI agents draft plans, code, and docs; they raise questions before they assume; your team reviews together and signs every artifact. Tune agents to your team, keep humans in the loop, surface the work — not the people.","operatingSystem":"Self-hosted (Docker)","offers":{"@type":"Offer","availability":"https://schema.org/PreOrder"}}
+    {"@type":"SoftwareApplication","name":"boltmob","applicationCategory":"DeveloperApplication","description":"A workbench for the AI-driven development lifecycle (AI-DLC). Work runs as units delivered in bolts: AI agents draft plans, code, and docs; they raise questions before they assume; your team reviews together and signs every artifact. Tune agents to your team, keep humans in the loop, surface the work — not the people.","operatingSystem":"Self-hosted (Docker)","offers":{"@type":"Offer","availability":"https://schema.org/PreOrder"}},
+    {"@type":"FAQPage","@id":"https://boltmob.ai/#faq","mainEntity":[
+      {"@type":"Question","name":"What is AI-DLC?","acceptedAnswer":{"@type":"Answer","text":"AI-DLC — the AI-Driven Development Lifecycle, also written AIDLC, AI-SDLC, or AISDLC — is a software delivery method introduced in AWS's AI-DLC paper. AI agents draft the plan, the code, and the docs; they raise their questions up front instead of assuming; and the team answers together, steers, and approves the result. Work is scoped into units and delivered in bolts — cycles measured in days, not sprints."}},
+      {"@type":"Question","name":"How is AI-DLC different from the traditional SDLC?","acceptedAnswer":{"@type":"Answer","text":"The traditional SDLC treats AI as an assistant inside human-paced phases. AI-DLC inverts that: agents carry the drafting continuously, and humans concentrate where their judgment matters most — framing intent in plain language, resolving ambiguity when agents ask, and signing every artifact before it ships."}},
+      {"@type":"Question","name":"What are bolts, units, and mobs in AI-DLC?","acceptedAnswer":{"@type":"Answer","text":"A unit is one piece of work, framed in plain language. A bolt is the short burst — days, not weeks — that takes a unit from intent to signed artifact. The mob is the whole team steering together: answering agents' questions, reviewing drafts, and putting their names on what ships."}},
+      {"@type":"Question","name":"What is boltmob?","acceptedAnswer":{"@type":"Answer","text":"boltmob is a self-hosted workbench that runs the AI-DLC method end to end: agents draft, the mob steers in chat, and every unit leaves a signed record of who asked, who answered, and who approved. The name is the method — bolt plus mob. Currently in private beta."}},
+      {"@type":"Question","name":"Does AI-DLC remove humans from the loop?","acceptedAnswer":{"@type":"Answer","text":"No — it moves humans to the decisions that matter. Agents draft and ask; people frame the work, resolve ambiguity, and sign every artifact before it ships. In AI-DLC, nothing ships unsigned."}}
+    ]}
   ]
 }
 </script>
@@ -302,6 +312,32 @@ h1 em{font-style:italic;color:var(--bolt)}
 }
 .fact p{font-size:14px;color:var(--paper-dim);line-height:1.65}
 
+/* ---------- faq — the method ---------- */
+.faq{padding:88px 0;border-bottom:var(--hair)}
+.faq .label{margin-bottom:16px}
+.faq h2{
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(28px,4vw,42px);
+  letter-spacing:-0.01em;
+  margin-bottom:18px;
+}
+.faq .answer{
+  color:var(--paper-mute);
+  font-size:16px;line-height:1.7;
+  max-width:66ch;
+  margin-bottom:44px;
+}
+.faq .answer strong{color:var(--paper);font-weight:600}
+.faq-list{border-top:var(--hair)}
+.faq-item{border-bottom:var(--hair);padding:28px 0}
+.faq-item h3{
+  font-family:var(--display);font-weight:500;font-style:italic;
+  font-size:21px;letter-spacing:0;
+  margin-bottom:10px;
+}
+.faq-item p{font-size:14.5px;color:var(--paper-dim);line-height:1.65;max-width:70ch}
+.faq-item p strong{color:var(--paper);font-weight:600}
+
 /* ---------- closing ---------- */
 .closing{padding:96px 0 88px;border-bottom:var(--hair)}
 .closing h2{
@@ -353,6 +389,7 @@ footer a:hover{color:var(--paper)}
     <div class="wordmark"><span class="glyph">⌁</span>boltmob</div>
     <nav class="topnav" aria-label="Site">
       <a class="nav-how" href="#how">how it works</a>
+      <a href="#ai-dlc">what is ai-dlc</a>
       <a href="#notify">get notified</a>
       <span class="beta">private beta</span>
     </nav>
@@ -454,6 +491,32 @@ footer a:hover{color:var(--paper)}
           <span class="k">bolts, not sprints</span>
           <h3>Cycles in days, not weeks</h3>
           <p>Built on the AI-DLC method: short bursts of elaboration and delivery, with the whole mob steering. Momentum stays high; drift stays low.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq reveal" id="ai-dlc">
+    <div class="wrap">
+      <p class="label"><span class="tick">▸</span> the method</p>
+      <h2>What is AI-DLC?</h2>
+      <p class="answer">AI-DLC — the <strong>AI-Driven Development Lifecycle</strong>, also written <strong>AIDLC</strong>, <strong>AI-SDLC</strong>, or <strong>AISDLC</strong> — is a software delivery method introduced in <a href="https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/" rel="noopener">AWS's AI-DLC paper</a>. AI agents draft the plan, the code, and the docs; they raise their questions up front instead of assuming; and the team answers together, steers, and approves the result. Work is scoped into units and delivered in bolts — cycles measured in days, not sprints.</p>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>How is AI-DLC different from the traditional SDLC?</h3>
+          <p>The traditional SDLC treats AI as an assistant inside human-paced phases. AI-DLC inverts that: agents carry the drafting continuously, and humans concentrate where their judgment matters most — framing intent in plain language, resolving ambiguity when agents ask, and signing every artifact before it ships.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What are bolts, units, and mobs in AI-DLC?</h3>
+          <p>A <strong>unit</strong> is one piece of work, framed in plain language. A <strong>bolt</strong> is the short burst — days, not weeks — that takes a unit from intent to signed artifact. The <strong>mob</strong> is the whole team steering together: answering agents' questions, reviewing drafts, and putting their names on what ships.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What is boltmob?</h3>
+          <p>boltmob is a self-hosted workbench that runs the AI-DLC method end to end: agents draft, the mob steers in chat, and every unit leaves a signed record of who asked, who answered, and who approved. The name is the method — <strong>bolt</strong> plus <strong>mob</strong>. Currently in private beta.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does AI-DLC remove humans from the loop?</h3>
+          <p>No — it moves humans to the decisions that matter. Agents draft and ask; people frame the work, resolve ambiguity, and sign every artifact before it ships. In AI-DLC, nothing ships unsigned.</p>
         </div>
       </div>
     </div>

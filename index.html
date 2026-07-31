@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>boltmob — humans steer agents · an AI-DLC workbench</title>
-<meta name="description" content="boltmob is a workbench for AI-augmented development. Humans tune AI agents to their team, sign their judgment on every artifact, and surface the work — not the people. Self-hosted. Human-in-the-loop. Forthcoming.">
+<meta name="description" content="boltmob is a workbench for the AI-driven development lifecycle (AI-DLC). Teams run work as units delivered in bolts: AI agents draft the plan, code, and docs; they raise questions before they assume; humans review together and sign every artifact. Self-hosted. Human-in-the-loop. Forthcoming.">
 <meta name="keywords" content="AI-DLC, AI development lifecycle, human-in-the-loop AI, AI-augmented development, AI workbench, agent governance, AI dev workflow, AI for engineering teams, AI orchestration, multi-agent systems">
 <meta name="author" content="boltmob">
 <meta name="robots" content="index,follow">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="boltmob">
 <meta property="og:title" content="boltmob — humans steer agents">
-<meta property="og:description" content="A workbench for AI-augmented development. Humans steer; we surface the work, not the people.">
+<meta property="og:description" content="A workbench for the AI-driven development lifecycle. Agents draft; your team questions, steers, and signs every artifact. Humans steer; we surface the work, not the people.">
 <meta property="og:url" content="https://boltmob.ai/">
 <meta property="og:image" content="https://boltmob.ai/og.svg">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="boltmob — humans steer agents">
-<meta name="twitter:description" content="A workbench for AI-augmented development. Humans steer; we surface the work, not the people.">
+<meta name="twitter:description" content="A workbench for the AI-driven development lifecycle. Agents draft; your team questions, steers, and signs every artifact.">
 <meta name="twitter:image" content="https://boltmob.ai/og.svg">
 
 <meta name="theme-color" content="#0A1014">
@@ -32,7 +32,7 @@
   "@graph":[
     {"@type":"Organization","@id":"https://boltmob.ai/#org","name":"boltmob","url":"https://boltmob.ai/","description":"A workbench for teams shipping with AI. Humans steer; we surface the work, not the people."},
     {"@type":"WebSite","@id":"https://boltmob.ai/#site","name":"boltmob","url":"https://boltmob.ai/","publisher":{"@id":"https://boltmob.ai/#org"},"inLanguage":"en"},
-    {"@type":"SoftwareApplication","name":"boltmob","applicationCategory":"DeveloperApplication","description":"A workbench for AI-augmented software development. Tune AI agents to your team, sign your judgment on every artifact, surface the work — not the people.","operatingSystem":"Self-hosted (Docker)","offers":{"@type":"Offer","availability":"https://schema.org/PreOrder"}}
+    {"@type":"SoftwareApplication","name":"boltmob","applicationCategory":"DeveloperApplication","description":"A workbench for the AI-driven development lifecycle (AI-DLC). Work runs as units delivered in bolts: AI agents draft plans, code, and docs; they raise questions before they assume; your team reviews together and signs every artifact. Tune agents to your team, keep humans in the loop, surface the work — not the people.","operatingSystem":"Self-hosted (Docker)","offers":{"@type":"Offer","availability":"https://schema.org/PreOrder"}}
   ]
 }
 </script>
@@ -341,6 +341,12 @@ body::after{
         <div class="line amber" data-delay="100" data-char-delay="16"><span class="text">humans steer.</span></div>
         <div class="line amber" data-delay="60" data-char-delay="16"><span class="text">we surface the work, not the people.</span></div>
 
+        <div class="line" data-delay="500" data-char-delay="22"><span class="prompt">$</span><span class="text">cat how-it-works.txt</span></div>
+        <div class="line dim" data-delay="100" data-char-delay="12"><span class="text">work runs as units, delivered in bolts — days, not sprints.</span></div>
+        <div class="line dim" data-delay="40" data-char-delay="12"><span class="text">agents draft the plan, the code, the docs.</span></div>
+        <div class="line dim" data-delay="40" data-char-delay="12"><span class="text">they raise questions before they assume; your mob answers.</span></div>
+        <div class="line dim" data-delay="40" data-char-delay="12"><span class="text">nothing ships unsigned — every artifact carries human judgment.</span></div>
+
         <div class="line" data-delay="500" data-char-delay="22"><span class="prompt">$</span><span class="text">status --release</span></div>
         <div class="line dim" data-delay="120" data-char-delay="14"><span class="text">private. clearance pending. ship date forthcoming.</span></div>
 
@@ -371,7 +377,7 @@ body::after{
 <noscript>
   <div style="position:fixed;left:48px;bottom:48px;color:#9DDCC2;font:13px/1.6 ui-monospace,monospace;max-width:520px">
     <h1 style="font-size:14px;color:#B8E6D8;margin-bottom:8px">boltmob — an AI-DLC workbench, in private</h1>
-    <p>boltmob is a workbench for AI-augmented software development with human-in-the-loop governance. We move dev work out of Jira, Confluence, and the diff into a structured chat surface where teams tune AI agents to their judgment and sign every artifact.</p>
+    <p>boltmob is a workbench for the AI-driven development lifecycle with human-in-the-loop governance. Work runs as units, delivered in bolts — days, not sprints. AI agents draft the plan, the code, and the docs; they raise questions before they assume, and your mob answers together. We move dev work out of Jira, Confluence, and the diff into a structured chat surface where teams tune AI agents to their judgment and sign every artifact — nothing ships unsigned.</p>
     <p style="margin-top:8px">Self-hosted. Forthcoming. Reach <a href="mailto:jason@blackbandanas.com" style="color:#B8E6D8">jason@blackbandanas.com</a> to be notified.</p>
   </div>
 </noscript>

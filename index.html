@@ -268,6 +268,49 @@ h1 em{font-style:italic;color:var(--bolt)}
 }
 .step p{font-size:14px;color:var(--paper-dim);line-height:1.6}
 
+/* ---------- shots — the product, cropped to the claim ---------- */
+.shots{padding:88px 0;border-bottom:var(--hair)}
+.shots .label{margin-bottom:16px}
+.shots h2{
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(28px,4vw,42px);
+  letter-spacing:-0.01em;
+  margin-bottom:12px;
+}
+.shots .sub{color:var(--paper-mute);max-width:58ch;margin-bottom:56px}
+.shot{margin-bottom:64px}
+.shot:last-child{margin-bottom:0}
+.shot-head{
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.shot-n{
+  font-family:var(--mono);font-size:12px;font-weight:600;
+  letter-spacing:0.08em;color:var(--bolt);
+}
+.shot-head h3{
+  font-family:var(--display);font-weight:500;font-style:italic;
+  font-size:21px;letter-spacing:0;
+}
+.shot figure{
+  background:var(--ink-raised);
+  border:var(--hair-strong);
+  border-radius:4px;
+  overflow:hidden;
+  box-shadow:0 24px 64px rgba(0,0,0,0.4);
+}
+.shot img{
+  display:block;width:100%;height:auto;
+}
+.shot figcaption{
+  margin-top:14px;
+  font-size:14px;line-height:1.65;
+  color:var(--paper-dim);
+  max-width:70ch;
+}
+.shot figcaption strong{color:var(--paper-mute);font-weight:600}
+
+
 /* ---------- principle ---------- */
 .principle{padding:96px 0;border-bottom:var(--hair);background:linear-gradient(180deg,var(--ink) 0%,#0C1119 50%,var(--ink) 100%)}
 .principle .label{margin-bottom:32px}
@@ -372,6 +415,19 @@ footer a:hover{color:var(--paper)}
   .steps{grid-template-columns:1fr 1fr;border-top:var(--hair)}
   .step{padding-top:24px;padding-bottom:24px;border-bottom:var(--hair)}
 }
+/* Screenshots are wide UI crops. Scaled to a phone's width the type in
+   them collapses to unreadable, which makes the proof worse than no
+   proof. Below 720px they hold a legible minimum width and scroll
+   inside their own frame — the page body still never scrolls sideways. */
+@media (max-width:720px){
+  .shot figure{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .shot img{min-width:620px}
+  .shot figcaption::after{
+    content:" (swipe to see the rest)";
+    color:var(--paper-faint);
+  }
+}
+
 @media (max-width:640px){
   .hero{padding:64px 0 56px}
   .steps{grid-template-columns:1fr}
@@ -389,6 +445,7 @@ footer a:hover{color:var(--paper)}
     <div class="wordmark"><span class="glyph">⌁</span>boltmob</div>
     <nav class="topnav" aria-label="Site">
       <a class="nav-how" href="#how">how it works</a>
+      <a href="#shots">see it</a>
       <a href="#ai-dlc">what is ai-dlc</a>
       <a href="#notify">get notified</a>
       <span class="beta">private beta</span>
@@ -461,6 +518,50 @@ footer a:hover{color:var(--paper)}
           <h3>Remember</h3>
           <p>The record of who decided what, and why, stays with the work. It compounds into team memory that sharpens the next bolt.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shots reveal" id="shots">
+    <div class="wrap">
+      <p class="label"><span class="tick">▸</span> the product</p>
+      <h2>What that actually looks like</h2>
+      <p class="sub">Three views of one unit of work, from the running app. No mockups.</p>
+
+      <div class="shot">
+        <div class="shot-head">
+          <span class="shot-n">01</span>
+          <h3>The agent asks, in your thread</h3>
+        </div>
+        <figure>
+          <img src="/img/slack-question-card.webp" width="1648" height="592" loading="lazy"
+               alt="A boltmob message in Slack titled 'Question raised — SSO Migration Spec'. It shows the ambiguous line from the spec, the unit name, the phase, who raised it, and the question — with answer buttons: Internal only, Both internal + external, Assume and flag, Open Unit in boltmob.">
+        </figure>
+        <figcaption>An agent hit an ambiguity in the spec and <strong>stopped instead of guessing</strong>. The question lands where your team already talks, carrying the exact line that was unclear. The answers are buttons. What gets picked is recorded against the unit.</figcaption>
+      </div>
+
+      <div class="shot">
+        <div class="shot-head">
+          <span class="shot-n">02</span>
+          <h3>Every step is a bolt, and one of them is a person</h3>
+        </div>
+        <figure>
+          <img src="/img/unit-graph.webp" width="3792" height="921" loading="lazy"
+               alt="The artifact graph for a unit in boltmob: an inception lane holding the approved v1 draft with its answered questions, a dashed line marking the transition into construction, then three bolts chained left to right — Implement the change (developer), Sweep docs for drift (tech_writer), Sign approval (human_signer).">
+        </figure>
+        <figcaption>The unit's graph, left to right. The approved draft and the questions that shaped it, the line where inception becomes construction, then the bolts: <strong>developer, tech writer, human signer</strong>. Click any one of them for that agent's full trajectory.</figcaption>
+      </div>
+
+      <div class="shot">
+        <div class="shot-head">
+          <span class="shot-n">03</span>
+          <h3>And then it stops, for you</h3>
+        </div>
+        <figure>
+          <img src="/img/sign-gate-in-context.webp" width="3840" height="2460" loading="lazy"
+               alt="The boltmob console showing a unit in construction. The left rail lists Units, Questions, Workflows, Substrate, Enforcement and Memory. The unit min-signers-on-open is marked active:construction, and its Construction card reads AWAITING_HUMAN with an amber 'WAITING ON YOU — HUMAN SIGN GATE' panel offering Sign approval, or Reject with a required reason.">
+        </figure>
+        <figcaption>The run reaches the sign step and <strong>will not continue on its own</strong>. Approve it and your name goes on the audit trail. Reject it and the reason is required, and recorded against the bolt that failed.</figcaption>
       </div>
     </div>
   </section>
